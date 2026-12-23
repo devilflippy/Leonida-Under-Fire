@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FPS Assist · Atelier d’équilibrage</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;padding:32px 5vw;max-width:1180px;background:#10171d;color:#eef3f6;font:16px/1.5 system-ui}
+header,section,footer{margin:20px 0}small,p,summary{color:#b4c6cf}small{font-size:.87rem}h1{font-size:clamp(28px,5vw,44px);line-height:1.1;margin:.3em 0;letter-spacing:-.04em}
+header small{letter-spacing:.14em;color:#72e9c2;font-weight:700}section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(345px,100%),1fr));gap:18px}
+article,aside{background:#1b252e;border:1px solid #33434d;border-radius:14px;padding:20px}article{border-top:3px solid var(--t)}
+label{display:block;color:#cedbe3;font-size:.88rem}select,button{background:#101820;border:1px solid #495d69;color:white;padding:10px 8px;border-radius:7px;font:inherit;max-width:100%;cursor:pointer}
+select{display:block;width:100%;margin:4px 0 10px}button:hover,select:hover{border-color:white}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+input{accent-color:#72e9c2;flex:1;min-width:100px}strong,output{color:var(--t,#72e9c2);font-variant-numeric:tabular-nums}strong{font-size:2rem}b{color:#fff}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:.9rem}td,th{padding:7px 0;text-align:right;border-bottom:1px solid #33434d}
+td:first-child,th:first-child{text-align:left}th{color:#a7bac5;font-weight:500}.bar{height:8px;background:#101820;border-radius:6px;overflow:hidden;margin:5px 0 15px}.bar div{height:100%;background:var(--t)}
+summary{cursor:pointer}article>label{color:var(--t);font-weight:bold;font-size:1.06rem}article p{font-size:.9rem;margin-bottom:0}footer{font-size:.93rem}
+</style>
+<header><small>FPS ASSIST &nbsp; / &nbsp; SIMULATION HORS JEU</small>
+<h1>Comparer deux configurations</h1>
+<p>Les noms viennent du catalogue VISE. Les chiffres sont des propositions de gameplay. La Duke 556 de base vaut 100 à courte distance. Rien n’est appliqué au jeu.</p></header>
+<aside><div class="row"><label for="version">Hypothèse</label><select style="width:auto;margin:0" id="version"><option value="2">V2 · Variantes différenciées</option><option value="1">V1 · Moyenne par famille</option></select>
+<button id="copy">Copier A vers B</button><button id="reset">Réinitialiser</button></div>
+<div class="row" style="margin-top:20px"><label for="distance">Distance simulée</label><input id="distance" type="range" min="0" max="300" step="5" value="50"><output id="meters" for="distance"></output></div></aside>
+<section><article style="--t:#72e9c2"></article><article style="--t:#ffc082"></article></section>
+<footer><b>Comment lire les indices</b>
+<p>La perte commence à la distance indiquée, puis progresse en ligne droite jusqu’au plancher. La courbe ne prédit ni la disparition des impacts, ni la portée maximale, ni la chute du projectile. Les dégâts sont relatifs, par balle ou par cartouche entière si tous les plombs touchent. Ils excluent armure, localisation, cadence et dispersion.</p>
+<p>Un recul ou un délai de visée sous 100 indique une réduction par rapport à la même arme nue. Les accessoires sont hypothétiques et leur compatibilité reste à vérifier. Les effets natifs déjà présents ne devront être appliqués qu’une fois.</p>
+<details><summary>Choix de conception et limites</summary>
+<p>La V1 fixe une référence commune par famille. La V2 garde les dégâts identiques entre ES9 et ES18, K17 et MCD, VF5 et VF5C. Elle distingue les variantes courtes par la distance de perte. Le VF5C classique et le Tas de ferraille partagent ici la même courbe. L’alignement de chaque modèle reste indépendant.</p>
+<p>Une optique agit ici sur la prise de visée. Aucun bonus de dégâts ou de portée ne vient du zoom. Le silencieux conserve la courbe de dégâts. Le chargeur étendu conserve le gain de capacité natif. On laisse les munitions spéciales, la cadence et les modes de tir au jeu en attendant les mesures. Les finitions sont neutres.</p>
+<p>La précision au guidon est à contrôler séparément. FPS Assist peut ramener différentes valeurs de dispersion à 0,01 après 220 ms. Pour évaluer une poignée ou un canon, comparer aussi la dispersion avant stabilisation, le recul en rafale et le tir sans épauler.</p>
+</details></footer>
+<script>
+const catalog = [
+ {
+  "id": "0x63701876",
+  "name": "Duke 1922",
+  "group": "pistols"
+ },
+ {
+  "id": "0x29EB8AE0",
+  "name": "Fairview Kalinga .50",
+  "group": "pistols"
+ },
+ {
+  "id": "0xB46F4EFE",
+  "name": "Girardi ES18",
+  "group": "pistols"
+ },
+ {
+  "id": "0x362C337E",
+  "name": "Girardi ES9",
+  "group": "pistols"
+ },
+ {
+  "id": "0x5875B5DC",
+  "name": "Klose K17",
+  "group": "pistols"
+ },
+ {
+  "id": "0x58A6DAA2",
+  "name": "Klose K17 MCD",
+  "group": "pistols"
+ },
+ {
+  "id": "0x9FCAD864",
+  "name": "Schlamm DRX",
+  "group": "pistols"
+ },
+ {
+  "id": "0xA0F6D6A7",
+  "name": "Scorpio Nipper .38",
+  "group": "pistols"
+ },
+ {
+  "id": "0x63900E61",
+  "name": "Duke Mustang .357",
+  "group": "revolvers"
+ },
+ {
+  "id": "0xB0942FB7",
+  "name": "Hawk & Little .38",
+  "group": "revolvers"
+ },
+ {
+  "id": "0x796A1F2A",
+  "name": "Hawk & Little Morgan",
+  "group": "revolvers"
+ },
+ {
+  "id": "0xA96D4140",
+  "name": "Scorpio Akulus",
+  "group": "revolvers"
+ },
+ {
+  "id": "0x40C2BFB8",
+  "name": "Wortham WCR1",
+  "group": "revolvers"
+ },
+ {
+  "id": "0x78F78BAD",
+  "name": "AdB PD-90",
+  "group": "smgs"
+ },
+ {
+  "id": "0x5EA6E528",
+  "name": "BZI Vatra",
+  "group": "smgs"
+ },
+ {
+  "id": "0x3B209582",
+  "name": "Deever Tech DSG",
+  "group": "smgs"
+ },
+ {
+  "id": "0x42A2194A",
+  "name": "Schlamm DW-9",
+  "group": "smgs"
+ },
+ {
+  "id": "0x9B877501",
+  "name": "Vom Feuer VF5",
+  "group": "smgs"
+ },
+ {
+  "id": "0xEDDA1BF8",
+  "name": "Vom Feuer VF5C",
+  "group": "smgs"
+ },
+ {
+  "id": "0x241C85A2",
+  "name": "Wortham W-10",
+  "group": "smgs"
+ },
+ {
+  "id": "0x817F229B",
+  "name": "Zhang Wu Type 9",
+  "group": "smgs"
+ },
+ {
+  "id": "0x73C0E6BD",
+  "name": "Fortune & Son Gorse 425",
+  "group": "shotguns"
+ },
+ {
+  "id": "0xF238661C",
+  "name": "Fortune & Son Moreland 850",
+  "group": "shotguns"
+ },
+ {
+  "id": "0x2E40179C",
+  "name": "Girardi AZ1200",
+  "group": "shotguns"
+ },
+ {
+  "id": "0xA4C51AAE",
+  "name": "Girardi Super400",
+  "group": "shotguns"
+ },
+ {
+  "id": "0x218CBD7D",
+  "name": "Girardi Verro",
+  "group": "shotguns"
+ },
+ {
+  "id": "0x8A47693C",
+  "name": "Goodwin Comshot 12",
+  "group": "shotguns"
+ },
+ {
+  "id": "0x62315124",
+  "name": "Kozlov KVGA-12",
+  "group": "shotguns"
+ },
+ {
+  "id": "0x6EE185AC",
+  "name": "Mason & Keen Longshot",
+  "group": "shotguns"
+ },
+ {
+  "id": "0xDD26FA33",
+  "name": "Mason & Keen Shortstraw",
+  "group": "shotguns"
+ },
+ {
+  "id": "0x3A7F4DE1",
+  "name": "Shrewsbury Drifter",
+  "group": "shotguns"
+ },
+ {
+  "id": "0xF6A49C8C",
+  "name": "Shrewsbury Hobo",
+  "group": "shotguns"
+ },
+ {
+  "id": "0xD20C3144",
+  "name": "AdB FRA",
+  "group": "rifles"
+ },
+ {
+  "id": "0x298D4E30",
+  "name": "Duke 556",
+  "group": "rifles"
+ },
+ {
+  "id": "0x1CDD313E",
+  "name": "Hillinger Heathen",
+  "group": "rifles"
+ },
+ {
+  "id": "0x01B42DD9",
+  "name": "Kozlov Hind",
+  "group": "rifles"
+ },
+ {
+  "id": "0x5DD5E66D",
+  "name": "Kozlov KZ-59",
+  "group": "rifles"
+ },
+ {
+  "id": "0xB371B958",
+  "name": "Vom Feuer VF-G1",
+  "group": "rifles"
+ },
+ {
+  "id": "0xE685E32F",
+  "name": "Hawk & Little Mediator",
+  "group": "rifles"
+ },
+ {
+  "id": "0xACBF3E81",
+  "name": "Hillinger M306",
+  "group": "rifles"
+ },
+ {
+  "id": "0xCF339C0D",
+  "name": "Hillinger M306 TMR",
+  "group": "rifles"
+ },
+ {
+  "id": "0x77080F3E",
+  "name": "Wortham W-14",
+  "group": "rifles"
+ },
+ {
+  "id": "0x5694B416",
+  "name": "Wortham W-22",
+  "group": "rifles"
+ },
+ {
+  "id": "0xF6F083A9",
+  "name": "Fairview FF-50",
+  "group": "snipers"
+ },
+ {
+  "id": "0x2F824957",
+  "name": "Fairview FF-SR",
+  "group": "snipers"
+ },
+ {
+  "id": "0x13A8DC79",
+  "name": "Fortune & Son Laird 350",
+  "group": "snipers"
+ },
+ {
+  "id": "0x3DB03763",
+  "name": "Shrewsbury SM-69",
+  "group": "snipers"
+ },
+ {
+  "id": "0xC4E9D4ED",
+  "name": "Shrewsbury SMS-01",
+  "group": "snipers"
+ },
+ {
+  "id": "0xD1882243",
+  "name": "AdB M350 Combat MG",
+  "group": "heavy"
+ },
+ {
+  "id": "0xF2FB85F4",
+  "name": "Goodwin LMG 6",
+  "group": "heavy"
+ }
+];
+// Indice à courte portée, début et fin de perte (m), fraction conservée.
+const family={
+ pistols:['Pistolets',48,22,85,.43],revolvers:['Revolvers',60,28,105,.48],
+ smgs:['PM',51,35,125,.48],shotguns:['Fusils à pompe et autres fusils de chasse',148,10,50,.18],
+ rifles:['Fusils',100,95,275,.62],snipers:['Précision',150,175,450,.76],heavy:['Mitrailleuses',102,100,310,.65]
+};
+const variants={
+ 'Fairview Kalinga .50':[76,32,115],'Scorpio Nipper .38':[42,16,70],
+ 'Duke Mustang .357':[68,36,125],'Wortham WCR1':[47,18,80],'Hawk & Little .38':[47,23,85],
+ 'Vom Feuer VF5':[51,40,130],'Vom Feuer VF5C':[51,32,110],'Wortham W-10':[49,26,95],
+ 'Zhang Wu Type 9':[48,23,90],'Deever Tech DSG':[51,34,120],'AdB PD-90':[54,46,145],
+ 'Shrewsbury Hobo':[148,6,32],'Mason & Keen Shortstraw':[148,6,32],'Fortune & Son Gorse 425':[148,7,36],
+ 'AdB FRA':[116,120,340],'Kozlov Hind':[102,70,230],'Kozlov KZ-59':[102,90,265],
+ 'Hillinger M306':[121,135,360],'Hillinger M306 TMR':[121,150,385],'Fairview FF-50':[180,200,500]
+};
+// Facteurs sur les distances, le recul et le temps de mise en joue.
+const mods={
+ 'Bouche':{'Standard':[1,1,1],'Silencieux':[1,1,1.04],'Compensateur':[1,.90,1.02]},
+ 'Canon':{'Standard':[1,1,1],'Court':[.90,1,.95],'Long':[1.10,1,1.06]},
+ 'Visée':{'Guidon':[1,1,1],'Point rouge':[1,1,.97],'Grande lunette':[1,1,1.12]},
+ 'Chargeur':{'Standard':[1,1,1],'Étendu':[1,1,1.04]},
+ 'Poignée':{'Standard':[1,1,1],'Stabilisatrice':[1,.94,1.02]},
+ 'Crosse':{'Standard':[1,1,1],'Renforcée':[1,.93,1.04],'Légère':[1,1.06,.96]}
+};
+function simulate(gun,version,choices,distance){
+ const [,d,a,b,min]=family[gun.group];
+ const [power,start,end]=version===2 && Object.hasOwn(variants,gun.name)?variants[gun.name]:[d,a,b];
+ let range=1,kick=1,delay=1;
+ for(const [key,choice] of Object.entries(choices)){
+   const [r,k,t]=mods[key][choice]; range*=r;kick*=k;delay*=t;
+ }
+ const loss=Math.max(0,Math.min(1,(distance/range-start)/(end-start)));
+ return [power*(1-loss*(1-min)),power,start*range,end*range,100*kick,100*delay];
+}
+const $=id=>document.getElementById(id);
+function field(root,label,options){
+ const wrap=document.createElement('label'),select=document.createElement('select');
+ wrap.textContent=label;wrap.append(select);root.append(wrap);
+ for(const key of options)select.add(new Option(key,key));
+ return select;
+}
+const panels=[...document.querySelectorAll('article')].map((p,i)=>{
+ const gun=field(p,i?'B · Arme':'A · Arme',catalog.map(g=>g.name));
+ const grid=document.createElement('div');grid.className='grid';p.append(grid);
+ const inputs=Object.entries(mods).map(([k,v])=>[k,field(grid,k,Object.keys(v))]);
+ const out=document.createElement('div');p.append(out);
+ return {gun,inputs,out};
+});
+const fmt=x=>x.toLocaleString('fr-FR',{maximumFractionDigits:1});
+function update(){
+ const range=+$('distance').value,version=+$('version').value;
+ $('meters').value=range+' m';
+ for(const {gun,inputs,out} of panels){
+  const g=catalog[gun.selectedIndex],config=Object.fromEntries(inputs.map(([k,s])=>[k,s.value]));
+  const base=simulate(g,version,{},range),v=simulate(g,version,config,range);
+  const labels=['Indice à '+range+' m','Indice initial','Début de perte (m)','Plancher atteint (m)','Recul relatif','Délai de visée relatif'];
+  out.innerHTML='<div class="row"><strong>'+fmt(v[0])+'</strong><small>Indice à '+range+' m</small></div><div class="bar"><div style="width:'+v[0]/2+'%"></div></div><table><tr><th>Mesure</th><th>Nue</th><th>Équipée</th></tr>'+
+  labels.map((name,j)=>'<tr><td>'+name+'</td><td>'+fmt(base[j])+'</td><td>'+fmt(v[j])+'</td></tr>').join('')+'</table><p>'+family[g.group][0]+' · '+g.id+' · '+(version===2&&Object.hasOwn(variants,g.name)?'Courbe spécifique':'Courbe de famille')+'</p>';
+ }
+}
+function reset(){
+ $('version').value='2';$('distance').value='50';
+ panels.forEach(({gun,inputs},i)=>{gun.value=i?'Duke 556':'Girardi ES9';for(const [,s] of inputs)s.selectedIndex=0});
+ update();
+}
+$('copy').onclick=()=>{panels[1].gun.value=panels[0].gun.value;panels[1].inputs.forEach(([,s],i)=>s.value=panels[0].inputs[i][1].value);update()};
+$('reset').onclick=reset;document.addEventListener('input',update);reset();
+</script></html>

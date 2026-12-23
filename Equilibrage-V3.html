@@ -1,0 +1,764 @@
+<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FPS Assist • Équilibrage V3</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;padding:30px 4vw 60px;max-width:1510px;background:#10171d;color:#eef3f6;font:15px/1.5 system-ui}h1{font-size:clamp(28px,4vw,46px);margin:10px 0;letter-spacing:-.04em}p,small,summary{color:#b4c6cf}a,b,output,.tag{color:#72e9c2}.tag{letter-spacing:.13em;font-weight:700;font-size:12px}section{display:flex;flex-wrap:wrap;gap:12px;margin:22px 0}article,aside,details{background:#1b252e;border:1px solid #33434d;border-radius:12px;padding:17px}article{flex:1;min-width:215px}strong{display:block;font-size:25px;margin:4px 0}nav{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0;align-items:center}input,select,button{background:#16222b;color:white;border:1px solid #455968;padding:10px;border-radius:7px;font:inherit;max-width:100%}button,select,summary{cursor:pointer}button.active,button:hover{background:#72e9c2;color:#10212a}output{margin-left:auto}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:14px}td,th{padding:12px;text-align:left;border-bottom:1px solid #33434d}th{position:sticky;top:0;background:#263743;z-index:1}td small{display:block}tr:hover{background:#21313c}.scroll{overflow:auto;max-height:68vh;border:1px solid #33434d;border-radius:10px}td:first-child{min-width:174px;font-weight:600}td:last-child{min-width:255px;max-width:400px}td.num{white-space:nowrap}em{color:#ffc082;font-style:normal}aside p,article p{margin:6px 0 0}details{margin-top:20px}summary{font-weight:bold}a{word-break:break-word}label{display:block}h2{margin-bottom:5px}[hidden]{display:none!important}@media print{body{color:black;background:white;padding:0}nav,button,details{display:none}.scroll{max-height:none;overflow:visible}td,th{padding:4px;font-size:10px}th{position:static}*{color:black!important;background:white!important}tr{break-inside:avoid}}
+</style>
+<header><div class="tag">FPS ASSIST &nbsp; / &nbsp; V3 &nbsp; · &nbsp; PROPOSITION HORS JEU</div>
+<h1>Armes et accessoires</h1>
+<p>50 armes · 7 familles · Les chiffres de gauche sont les bases publiées pour GTA VI. À droite, les valeurs proposées pour le mod. Aucun changement appliqué en jeu.</p></header>
+<section><article>Girardi ES9 · 9 mm<strong>23 → <b>22</b></strong><small>Référence des pistolets</small></article><article>Duke 556 · 5,56 mm<strong>22 → <b>40</b></strong><small>1,82 fois l’impact de l’ES9</small></article><article>Moreland 850 · 10 plombs<strong>180 → <b>140</b></strong><small>Si les dix plombs touchent à pleine puissance</small></article><article>Silencieux · fusil<strong>+8 % <small>de délai</small></strong><small>+16 ms sur une visée de 200 ms</small></article></section>
+<aside><b>FF-50 · Gilets portés</b><p>Un impact au torse inflige les dégâts du tir directement aux PV. Avec 105 dégâts à pleine puissance, un personnage à 100 PV et 150 points d’armure est mis hors combat en un tir dans cette simulation. À 120 PV, il lui en reste 15. Les armes en 7,62 × 51 et le FF‑SR en .338 infligent deux fois leurs dégâts au gilet. S’il cède, le reste du tir atteint les PV au taux normal. Un gilet à 60 points absorbe ainsi 30 des 52 dégâts du FRA. Les 22 restants atteignent les PV. Les véhicules et les obstacles relèvent des règles de pénétration du jeu.</p></aside>
+<nav><button class="active" id="weapons">Armes</button><button id="attachments">Accessoires</button><button id="lab">Simuler un équipement</button><button id="export">Exporter en CSV</button></nav>
+<div id="list"><nav><input id="q" placeholder="Arme, calibre, modèle…" aria-label="Recherche"><select id="group" aria-label="Famille"><option value="">Toutes les familles</option></select><select id="sort" aria-label="Ordre"><option>Par famille</option><option>Plus fortes hausses</option><option>Plus fortes baisses</option><option>Dégâts proposés décroissants</option></select><output id="count"></output></nav>
+<p>Dégâts par projectile, donc <em>par plomb</em> pour la chevrotine. La distance indique le début de perte retenu, en prenant la portée efficace publiée comme repère initial. Le plafond moteur est la portée maximale configurée dans les données de base. La distance à laquelle les dégâts cessent et celle à laquelle les marques d’impact disparaissent restent à mesurer séparément.</p>
+<div class="scroll"><table><thead><tr><th>Arme · inspiration probable</th><th>Calibre du jeu</th><th>Dégâts<br>GTA → V3</th><th>Écart</th><th>Distance<br>GTA → V3</th><th>Plafond moteur</th><th>Pourquoi ce choix ?</th></tr></thead><tbody id="data"></tbody></table></div></div>
+<div id="parts" hidden><aside><b>Le coût de la discrétion</b><p>Le silencieux garde son avantage sonore en jeu. Sa masse et sa longueur en bout de canon motivent un délai de visée modéré. Le canon et les pièces mécaniques déterminent la portée effective et la précision intrinsèque. Le silencieux fait exception pour équilibrer la discrétion. Il avance de 6 % le début de la perte de dégâts, élargit de 5 % le rayon de dispersion au viseur pour les balles ou de 8 % le diamètre de la gerbe pour la chevrotine. Les dégâts par projectile à courte distance restent identiques. Choisir le silencieux exclut aussi le compensateur.</p></aside>
+<p>Avant = hypothèses V2, après = cibles V3 par rapport à l’arme nue. Les modificateurs natifs exacts restent à mesurer. La cible remplace l’effet existant sur chaque statistique concernée pour éviter de les cumuler deux fois.</p>
+<div class="scroll"><table><thead><tr><th>Accessoire</th><th>V2</th><th>V3</th><th>Justification</th></tr></thead><tbody id="partdata"></tbody></table></div></div>
+<div id="sim" hidden><p>Combinaisons théoriques. Les pièces disponibles dépendent de l’arme et de sa variante. Le temps saisi est un exemple modifiable.</p><aside><nav><label>Arme<br><select id="gun"></select></label><label>Visée nue en ms<br><input type="number" id="ms" min="50" max="2000" value="200"></label></nav><nav id="choices"></nav><button id="reset">Arme nue</button></aside><section id="result"></section>
+<div id="armor-test" hidden><aside><b>Impact au torse</b><nav><label>PV avant le tir<br><input type="number" id="target-hp" min="1" max="2000" value="120"></label><label>Armure avant le tir<br><input type="number" id="target-armor" min="0" max="2000" value="150"></label></nav><p>Impact à pleine puissance. Le calcul couvre les règles spéciales V3 de ces calibres.</p></aside><section id="armor-result"></section></div>
+<p>Les effets se multiplient. Le délai final reste entre −10 % et +18 %, et la réduction du recul est plafonnée à 18 %. La distance affichée reste sous la limite du jeu. Un canon déjà court sur la version de base ne doit pas recevoir une seconde pénalité.</p></div>
+<details open><summary>Repères, hypothèses et sources</summary>
+<p>Les dégâts sont des points de jeu avant armure, zone touchée, bonus, cadence et dispersion. La proposition rapproche les modèles de même calibre et garde les différences de format. Les chiffres ne mesurent pas la puissance réelle. La pente après la distance indiquée, le minimum de dégâts et les multiplicateurs de tête restent à tester. Les lunettes et les finitions ne changent pas les dégâts. Les slugs sont réservées au futur module de munitions.</p>
+<p>À contrôler en priorité pendant les essais, les tirs successifs des PM, le cumul des plombs, les tirs au torse des fusils de précision et les bonus des variantes nommées. Les distances et dégâts publiés sont des repères externes, à confirmer sur la version locale. Les rapprochements visuels avec les modèles réels sont indicatifs.</p>
+<p>GTA VI Explorer · <a href="https://six.mics.dev/weapons/stats">Statistiques de base</a> · <a href="https://gtadb.gg/weapons/game-files/">Portées configurées (GTADB)</a> · <a href="https://six.mics.dev/weapons/ballistics">Calibres</a> · <a href="https://gtadb.net/gta-6/weapons/moreland-850-shotgun/">GTADB, Moreland 850</a> · <a href="https://gta6smash.com/news/gta-6-guns-in-real-life-weapon-counterparts/">Inspirations possibles</a> · <a href="https://gtasnaps.com/gta-6-weapon-attachments-explained/">Accessoires et bruit</a></p>
+<p><a href="Equilibrage.html">Ouvrir les simulations V1 et V2</a>. Leur indice Duke = 100 et leurs cartouches entières ne se comparent pas directement aux points par projectile de la V3.</p></details>
+<script>
+const guns=[
+  {
+    "id": "0x63701876",
+    "name": "Duke 1922",
+    "group": "pistols",
+    "model": "M1911A1",
+    "cal": ".45",
+    "old": 40,
+    "begin": 30,
+    "cap": 250,
+    "d": 25,
+    "a": 25,
+    "reason": "Le .45 garde un léger avantage sur le 9 mm, sans égaler un fusil."
+  },
+  {
+    "id": "0x29EB8AE0",
+    "name": "Fairview Kalinga .50",
+    "group": "pistols",
+    "model": "Hybride Desert Eagle",
+    "cal": ".50 Magnum",
+    "old": 60,
+    "begin": 30,
+    "cap": 250,
+    "d": 37,
+    "a": 35,
+    "reason": "Gros calibre de poing, puissant de près mais moins polyvalent que la Duke."
+  },
+  {
+    "id": "0xB46F4EFE",
+    "name": "Girardi ES18",
+    "group": "pistols",
+    "model": "Beretta 93R",
+    "cal": "9 mm",
+    "old": 23,
+    "begin": 30,
+    "cap": 250,
+    "d": 22,
+    "a": 25,
+    "reason": "La rafale augmente déjà le volume de feu. Même balle que l’ES9."
+  },
+  {
+    "id": "0x362C337E",
+    "name": "Girardi ES9",
+    "group": "pistols",
+    "model": "Beretta 92FS",
+    "cal": "9 mm",
+    "old": 23,
+    "begin": 30,
+    "cap": 250,
+    "d": 22,
+    "a": 25,
+    "reason": "Référence des pistolets standards. Deux impacts dépassent légèrement une balle de Duke."
+  },
+  {
+    "id": "0x5875B5DC",
+    "name": "Klose K17",
+    "group": "pistols",
+    "model": "Glock 17",
+    "cal": "9 mm",
+    "old": 25,
+    "begin": 30,
+    "cap": 250,
+    "d": 22,
+    "a": 25,
+    "reason": "Même cartouche que l’ES9. La capacité et la cadence les distinguent."
+  },
+  {
+    "id": "0x58A6DAA2",
+    "name": "Klose K17 MCD",
+    "group": "pistols",
+    "model": "Glock automatique",
+    "cal": "9 mm",
+    "old": 25,
+    "begin": 30,
+    "cap": 250,
+    "d": 22,
+    "a": 25,
+    "reason": "Le mode automatique suffit à différencier le MCD."
+  },
+  {
+    "id": "0x9FCAD864",
+    "name": "Schlamm DRX",
+    "group": "pistols",
+    "model": "S&W M&P",
+    "cal": "9 mm",
+    "old": 30,
+    "begin": 30,
+    "cap": 250,
+    "d": 22,
+    "a": 25,
+    "reason": "Retrait de la prime de dégâts face aux autres 9 mm."
+  },
+  {
+    "id": "0xA0F6D6A7",
+    "name": "Scorpio Nipper .38",
+    "group": "pistols",
+    "model": "Bersa Thunder, hypothèse",
+    "cal": ".380",
+    "old": 20,
+    "begin": 30,
+    "cap": 250,
+    "d": 17,
+    "a": 16,
+    "reason": "Pistolet de poche, moins puissant et surtout destiné aux courtes distances."
+  },
+  {
+    "id": "0x63900E61",
+    "name": "Duke Mustang .357",
+    "group": "revolvers",
+    "model": "Colt Python",
+    "cal": ".357 Magnum",
+    "old": 45,
+    "begin": 30,
+    "cap": 250,
+    "d": 31,
+    "a": 35,
+    "reason": "Intermédiaire entre le .38 et le .44, avec une bonne tenue à distance."
+  },
+  {
+    "id": "0xB0942FB7",
+    "name": "Hawk & Little .38",
+    "group": "revolvers",
+    "model": "S&W Model 10",
+    "cal": ".38 Special",
+    "old": 35,
+    "begin": 30,
+    "cap": 250,
+    "d": 20,
+    "a": 25,
+    "reason": "Proche des pistolets de service. Le barillet ne justifie pas à lui seul un bonus."
+  },
+  {
+    "id": "0x796A1F2A",
+    "name": "Hawk & Little Morgan",
+    "group": "revolvers",
+    "model": "S&W Model 29",
+    "cal": ".44 Magnum",
+    "old": 50,
+    "begin": 30,
+    "cap": 250,
+    "d": 35,
+    "a": 36,
+    "reason": "Gros revolver, avantage sensible face au .357 à courte distance."
+  },
+  {
+    "id": "0xA96D4140",
+    "name": "Scorpio Akulus",
+    "group": "revolvers",
+    "model": "Taurus Raging Hunter",
+    "cal": ".44 Magnum",
+    "old": 55,
+    "begin": 30,
+    "cap": 250,
+    "d": 35,
+    "a": 40,
+    "reason": "Même impact que le Morgan, profil un peu plus orienté vers la distance."
+  },
+  {
+    "id": "0x40C2BFB8",
+    "name": "Wortham WCR1",
+    "group": "revolvers",
+    "model": "S&W 642",
+    "cal": ".38 Special",
+    "old": 25,
+    "begin": 30,
+    "cap": 250,
+    "d": 19,
+    "a": 17,
+    "reason": "Version de poche, légère baisse et perte plus précoce."
+  },
+  {
+    "id": "0x78F78BAD",
+    "name": "AdB PD-90",
+    "group": "smgs",
+    "model": "FN P90",
+    "cal": "5,7 × 28",
+    "old": 26,
+    "begin": 40,
+    "cap": 250,
+    "d": 21,
+    "a": 55,
+    "reason": "Conserve mieux son efficacité à distance. Pas de bonus de pénétration simulé."
+  },
+  {
+    "id": "0x5EA6E528",
+    "name": "BZI Vatra",
+    "group": "smgs",
+    "model": "Uzi",
+    "cal": "9 mm",
+    "old": 18,
+    "begin": 40,
+    "cap": 250,
+    "d": 23,
+    "a": 37,
+    "reason": "PM standard, légèrement au-dessus du pistolet à distance."
+  },
+  {
+    "id": "0x3B209582",
+    "name": "Deever Tech DSG",
+    "group": "smgs",
+    "model": "B&T MP9",
+    "cal": "9 mm",
+    "old": 16,
+    "begin": 40,
+    "cap": 250,
+    "d": 22,
+    "a": 32,
+    "reason": "Rafale compacte. Pas de pénalité par balle pour compenser la cadence."
+  },
+  {
+    "id": "0x42A2194A",
+    "name": "Schlamm DW-9",
+    "group": "smgs",
+    "model": "B&T APC9",
+    "cal": "9 mm",
+    "old": 22,
+    "begin": 40,
+    "cap": 250,
+    "d": 23,
+    "a": 40,
+    "reason": "Même niveau que le VF5, à départager par le contrôle."
+  },
+  {
+    "id": "0x9B877501",
+    "name": "Vom Feuer VF5",
+    "group": "smgs",
+    "model": "HK MP5",
+    "cal": "9 mm",
+    "old": 22,
+    "begin": 40,
+    "cap": 250,
+    "d": 23,
+    "a": 40,
+    "reason": "Référence des PM pleine taille."
+  },
+  {
+    "id": "0xEDDA1BF8",
+    "name": "Vom Feuer VF5C",
+    "group": "smgs",
+    "model": "HK MP5K",
+    "cal": "9 mm",
+    "old": 22,
+    "begin": 40,
+    "cap": 250,
+    "d": 22,
+    "a": 32,
+    "reason": "Version compacte. Même règle pour le classique et le Tas de ferraille à équipement égal."
+  },
+  {
+    "id": "0x241C85A2",
+    "name": "Wortham W-10",
+    "group": "smgs",
+    "model": "MAC compact",
+    "cal": "9 mm",
+    "old": 16,
+    "begin": 30,
+    "cap": 250,
+    "d": 22,
+    "a": 27,
+    "reason": "Très compact, proche des armes de poing. Calibre du jeu conservé."
+  },
+  {
+    "id": "0x817F229B",
+    "name": "Zhang Wu Type 9",
+    "group": "smgs",
+    "model": "TEC-DC9",
+    "cal": "9 mm",
+    "old": 18,
+    "begin": 30,
+    "cap": 250,
+    "d": 22,
+    "a": 27,
+    "reason": "Même base que le W-10, y compris dans un emplacement de pistolet."
+  },
+  {
+    "id": "0x73C0E6BD",
+    "name": "Fortune & Son Gorse 425",
+    "group": "shotguns",
+    "model": "870 raccourci",
+    "cal": "Cal. 12",
+    "old": 18,
+    "begin": 30,
+    "cap": 80,
+    "d": 14,
+    "a": 9,
+    "reason": "Version courte du Moreland. Perte avancée, charge identique."
+  },
+  {
+    "id": "0xF238661C",
+    "name": "Fortune & Son Moreland 850",
+    "group": "shotguns",
+    "model": "Remington 870",
+    "cal": "Cal. 12",
+    "old": 18,
+    "begin": 30,
+    "cap": 80,
+    "d": 14,
+    "a": 15,
+    "reason": "Référence de chevrotine. Dix plombs au contact donneraient 140 si tous touchent."
+  },
+  {
+    "id": "0x2E40179C",
+    "name": "Girardi AZ1200",
+    "group": "shotguns",
+    "model": "Beretta A391, hypothèse",
+    "cal": "Cal. 12",
+    "old": 21,
+    "begin": 30,
+    "cap": 80,
+    "d": 14,
+    "a": 17,
+    "reason": "Profil de chasse long, légère extension de la zone à pleine puissance."
+  },
+  {
+    "id": "0xA4C51AAE",
+    "name": "Girardi Super400",
+    "group": "shotguns",
+    "model": "Benelli M4",
+    "cal": "Cal. 12",
+    "old": 21,
+    "begin": 30,
+    "cap": 80,
+    "d": 14,
+    "a": 14,
+    "reason": "Le semi-auto conserve son avantage à la reprise de tir."
+  },
+  {
+    "id": "0x218CBD7D",
+    "name": "Girardi Verro",
+    "group": "shotguns",
+    "model": "Beretta A391, hypothèse",
+    "cal": "Cal. 12",
+    "old": 21,
+    "begin": 30,
+    "cap": 80,
+    "d": 14,
+    "a": 16,
+    "reason": "Très proche de l’AZ1200, à confirmer selon le canon."
+  },
+  {
+    "id": "0x8A47693C",
+    "name": "Goodwin Comshot 12",
+    "group": "shotguns",
+    "model": "Franchi SPAS-12",
+    "cal": "Cal. 12",
+    "old": 27,
+    "begin": 30,
+    "cap": 80,
+    "d": 14,
+    "a": 14,
+    "reason": "Suppression de la prime par plomb. Conserver ses particularités de maniement."
+  },
+  {
+    "id": "0x62315124",
+    "name": "Kozlov KVGA-12",
+    "group": "shotguns",
+    "model": "Saiga-12",
+    "cal": "Cal. 12",
+    "old": 21,
+    "begin": 30,
+    "cap": 80,
+    "d": 14,
+    "a": 14,
+    "reason": "Le chargeur et les tirs successifs font déjà sa force."
+  },
+  {
+    "id": "0x6EE185AC",
+    "name": "Mason & Keen Longshot",
+    "group": "shotguns",
+    "model": "Beretta DT11, hypothèse",
+    "cal": "Cal. 12",
+    "old": 30,
+    "begin": 30,
+    "cap": 80,
+    "d": 14,
+    "a": 18,
+    "reason": "Deux coups, profil long. Avantage de distance plutôt que dégâts doublés."
+  },
+  {
+    "id": "0xDD26FA33",
+    "name": "Mason & Keen Shortstraw",
+    "group": "shotguns",
+    "model": "Superposé court",
+    "cal": "Cal. 12",
+    "old": 30,
+    "begin": 30,
+    "cap": 80,
+    "d": 14,
+    "a": 8,
+    "reason": "Même charge que le Longshot, usage rapproché."
+  },
+  {
+    "id": "0x3A7F4DE1",
+    "name": "Shrewsbury Drifter",
+    "group": "shotguns",
+    "model": "Juxtaposé long",
+    "cal": "Cal. 12",
+    "old": 30,
+    "begin": 30,
+    "cap": 80,
+    "d": 14,
+    "a": 18,
+    "reason": "Même règle que le Longshot, sans supposer un modèle réel précis."
+  },
+  {
+    "id": "0xF6A49C8C",
+    "name": "Shrewsbury Hobo",
+    "group": "shotguns",
+    "model": "Juxtaposé court",
+    "cal": "Cal. 12",
+    "old": 30,
+    "begin": 30,
+    "cap": 80,
+    "d": 14,
+    "a": 8,
+    "reason": "Version courte du Drifter, sans seconde pénalité par plomb."
+  },
+  {
+    "id": "0xD20C3144",
+    "name": "AdB FRA",
+    "group": "rifles",
+    "model": "FN FAL",
+    "cal": "7,62 × 51",
+    "old": 26,
+    "begin": 45,
+    "cap": 250,
+    "d": 52,
+    "a": 125,
+    "reason": "Cartouche de fusil pleine puissance. Proche du M306. Dégâts doublés sur le gilet.",
+    "armorMultiplier": 2
+  },
+  {
+    "id": "0x298D4E30",
+    "name": "Duke 556",
+    "group": "rifles",
+    "model": "Colt M4A1",
+    "cal": "5,56 × 45",
+    "old": 22,
+    "begin": 45,
+    "cap": 250,
+    "d": 40,
+    "a": 90,
+    "reason": "Référence des fusils intermédiaires, nettement au-dessus du 9 mm."
+  },
+  {
+    "id": "0x1CDD313E",
+    "name": "Hillinger Heathen",
+    "group": "rifles",
+    "model": "Springfield Hellion",
+    "cal": "5,56 × 45",
+    "old": 30,
+    "begin": 45,
+    "cap": 250,
+    "d": 40,
+    "a": 100,
+    "reason": "Format compact à canon long. Même impact que la Duke."
+  },
+  {
+    "id": "0x01B42DD9",
+    "name": "Kozlov Hind",
+    "group": "rifles",
+    "model": "AK très court",
+    "cal": "7,62 × 39",
+    "old": 20,
+    "begin": 45,
+    "cap": 250,
+    "d": 40,
+    "a": 65,
+    "reason": "Le format raccourci coûte surtout de la tenue à distance."
+  },
+  {
+    "id": "0x5DD5E66D",
+    "name": "Kozlov KZ-59",
+    "group": "rifles",
+    "model": "AKM",
+    "cal": "7,62 × 39",
+    "old": 20,
+    "begin": 45,
+    "cap": 250,
+    "d": 44,
+    "a": 85,
+    "reason": "Impact initial un peu supérieur à la Duke, perte légèrement plus précoce."
+  },
+  {
+    "id": "0xB371B958",
+    "name": "Vom Feuer VF-G1",
+    "group": "rifles",
+    "model": "HK433",
+    "cal": "5,56 × 45",
+    "old": 22,
+    "begin": 45,
+    "cap": 250,
+    "d": 40,
+    "a": 95,
+    "reason": "Même base que la Duke. Différence de maniement laissée au jeu."
+  },
+  {
+    "id": "0xE685E32F",
+    "name": "Hawk & Little Mediator",
+    "group": "rifles",
+    "model": "Carabine de type PC",
+    "cal": "9 mm",
+    "old": 27,
+    "begin": 50,
+    "cap": 250,
+    "d": 24,
+    "a": 50,
+    "reason": "Carabine en 9 mm. Elle garde une portée de PM long, loin du 5,56."
+  },
+  {
+    "id": "0xACBF3E81",
+    "name": "Hillinger M306",
+    "group": "rifles",
+    "model": "M14",
+    "cal": "7,62 × 51",
+    "old": 35,
+    "begin": 50,
+    "cap": 250,
+    "d": 52,
+    "a": 130,
+    "reason": "Même munition que le FRA, profil de fusil long. Dégâts doublés sur le gilet.",
+    "armorMultiplier": 2
+  },
+  {
+    "id": "0xCF339C0D",
+    "name": "Hillinger M306 TMR",
+    "group": "rifles",
+    "model": "M14 de précision",
+    "cal": "7,62 × 51",
+    "old": 35,
+    "begin": 50,
+    "cap": 250,
+    "d": 52,
+    "a": 145,
+    "reason": "La version TMR conserve son impact un peu plus loin. Dégâts doublés sur le gilet.",
+    "armorMultiplier": 2
+  },
+  {
+    "id": "0x77080F3E",
+    "name": "Wortham W-14",
+    "group": "rifles",
+    "model": "Ruger Mini-14",
+    "cal": "5,56 × 45",
+    "old": 30,
+    "begin": 50,
+    "cap": 250,
+    "d": 40,
+    "a": 100,
+    "reason": "Même base que la Duke. Les finitions ne changent rien à elles seules."
+  },
+  {
+    "id": "0x5694B416",
+    "name": "Wortham W-22",
+    "group": "rifles",
+    "model": "Ruger 10/22",
+    "cal": ".22 LR",
+    "old": 14,
+    "begin": 50,
+    "cap": 250,
+    "d": 12,
+    "a": 35,
+    "reason": "Petit calibre. La V2 lui attribuait à tort le profil de la Duke."
+  },
+  {
+    "id": "0xF6F083A9",
+    "name": "Fairview FF-50",
+    "group": "snipers",
+    "model": "Gepard GM6 Lynx",
+    "cal": ".50 BFG",
+    "old": 120,
+    "begin": 300,
+    "cap": 2000,
+    "d": 105,
+    "a": 300,
+    "reason": "Le FF-50 inflige ses dégâts directement aux PV sur un impact au torse. Le gilet conserve ses points.",
+    "armorBypass": true
+  },
+  {
+    "id": "0x2F824957",
+    "name": "Fairview FF-SR",
+    "group": "snipers",
+    "model": "Remington MSR",
+    "cal": ".338 Magnum",
+    "old": 120,
+    "begin": 300,
+    "cap": 2000,
+    "d": 74,
+    "a": 275,
+    "reason": "Se place entre le 7,62 de précision et le très gros calibre. Dégâts doublés sur le gilet.",
+    "armorMultiplier": 2
+  },
+  {
+    "id": "0x13A8DC79",
+    "name": "Fortune & Son Laird 350",
+    "group": "snipers",
+    "model": "Remington 700 chasse",
+    "cal": "6,5 mm",
+    "old": 70,
+    "begin": 300,
+    "cap": 2000,
+    "d": 50,
+    "a": 180,
+    "reason": "Profil de chasse. Performance à distance proche du 7,62."
+  },
+  {
+    "id": "0x3DB03763",
+    "name": "Shrewsbury SM-69",
+    "group": "snipers",
+    "model": "Remington 700 PSS",
+    "cal": "7,62 × 51",
+    "old": 70,
+    "begin": 300,
+    "cap": 2000,
+    "d": 52,
+    "a": 190,
+    "reason": "Même base que le M306. La précision et la distance font la différence. Dégâts doublés sur le gilet.",
+    "armorMultiplier": 2
+  },
+  {
+    "id": "0xC4E9D4ED",
+    "name": "Shrewsbury SMS-01",
+    "group": "snipers",
+    "model": "Remington 700 sur châssis",
+    "cal": "7,62 × 51",
+    "old": 70,
+    "begin": 300,
+    "cap": 2000,
+    "d": 52,
+    "a": 200,
+    "reason": "Même impact que le SM-69. Petit avantage de distance à valider. Dégâts doublés sur le gilet.",
+    "armorMultiplier": 2
+  },
+  {
+    "id": "0xD1882243",
+    "name": "AdB M350 Combat MG",
+    "group": "heavy",
+    "model": "FN Minimi",
+    "cal": "5,56 × 45",
+    "old": 55,
+    "begin": 45,
+    "cap": 250,
+    "d": 40,
+    "a": 105,
+    "reason": "La capacité et le tir soutenu suffisent à la distinguer de la Duke."
+  },
+  {
+    "id": "0xF2FB85F4",
+    "name": "Goodwin LMG 6",
+    "group": "heavy",
+    "model": "M60E6",
+    "cal": "7,62 × 51",
+    "old": 65,
+    "begin": 45,
+    "cap": 250,
+    "d": 52,
+    "a": 130,
+    "reason": "Même cartouche que le FRA. Conserve son avantage de feu soutenu. Dégâts doublés sur le gilet.",
+    "armorMultiplier": 2
+  }
+];
+const $=id=>document.getElementById(id);
+const families={pistols:'Pistolets',revolvers:'Revolvers',smgs:'PM',shotguns:'Calibre 12',rifles:'Fusils',snipers:'Précision',heavy:'Mitrailleuses'};
+const mods=[
+['Bouche','Silencieux','Visée +4 %','Visée +10 % sur armes de poing, +8 % sur PM et fusils, +6 % sur précision et mitrailleuses. Distance −6 %. Rayon au viseur +5 % ou diamètre de gerbe +8 %.','La discrétion justifie un compromis sur la précision et la portée effective.',-6,0,8],
+['Bouche','Compensateur','Recul −10 %, visée +2 %','Recul −9 %, visée +2 %','Alternative au silence pour mieux contrôler les tirs successifs.',0,-9,2],
+['Canon','Court','Distance −10 %, visée −5 %','Distance −12 %, visée −6 %','Plus maniable, la perte commence plus tôt.',-12,0,-6],
+['Canon','Long','Distance +10 %, visée +6 %','Distance +10 %, visée +5 %','Meilleure tenue à distance, mise en joue un peu plus lente.',10,0,5],
+['Visée','Point rouge','Visée −3 %','Visée −3 %','Acquisition facilitée, puissance inchangée.',0,0,-3],
+['Visée','Grande lunette','Visée +12 %','Visée +9 %','Le grossissement aide déjà à identifier la cible. La distance à l’œil se règle à part.',0,0,9],
+['Chargeur','Étendu','Visée +4 %','Visée +3 %','Capacité du jeu conservée, masse supplémentaire modérée.',0,0,3],
+['Poignée','Stabilisatrice','Recul −6 %, visée +2 %','Recul −5 %, visée +1 %','Contrôle des rafales, sans toucher à la dispersion du guidon.',0,-5,1],
+['Crosse','Renforcée','Recul −7 %, visée +4 %','Recul −7 %, visée +3 %','Stabilité en échange de mobilité.',0,-7,3],
+['Crosse','Légère','Recul +6 %, visée −4 %','Recul +6 %, visée −5 %','Plus rapide à épauler, plus difficile à maintenir.',0,6,-5]];
+const fmt=x=>x.toLocaleString('fr-FR',{maximumFractionDigits:1}), delta=g=>100*(g.d/g.old-1), signed=x=>(x>0?'+':'')+fmt(x);
+const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[., -]/g,'');
+for(const [k,v] of Object.entries(families))$('group').add(new Option(v,k));
+let shown=[],tab=0;
+function render(){
+ shown=guns.filter(g=>(!$('group').value||$('group').value===g.group)&&norm([g.name,g.model,g.cal,g.id].join(' ')).includes(norm($('q').value)));
+ const cmp=[null,(a,b)=>delta(b)-delta(a),(a,b)=>delta(a)-delta(b),(a,b)=>b.d-a.d][$('sort').selectedIndex];
+ if(cmp)shown.sort(cmp);
+ $('count').value=shown.length+' / '+guns.length;
+ $('data').innerHTML=shown.map(g=>'<tr><td>'+g.name+'<small>'+g.model+'</small></td><td>'+g.cal+'</td><td class="num">'+g.old+' → <b>'+g.d+'</b></td><td class="num">'+signed(delta(g))+' %</td><td class="num">'+g.begin+' → <b>'+g.a+' m</b></td><td>'+g.cap+' m</td><td>'+g.reason+'</td></tr>').join('')||'<tr><td colspan="7">Aucun modèle correspondant.</td></tr>';
+}
+$('partdata').innerHTML=mods.map(([k,n,v,w,r])=>'<tr><td>'+n+'<small>'+k+'</small></td><td>'+v+'</td><td>'+w+'</td><td>'+r+'</td></tr>').join('');
+guns.forEach((g,i)=>$('gun').add(new Option(g.name,i)));
+$('gun').value='33';
+const fields=[...new Set(mods.map(m=>m[0]))].map(k=>{
+ let label=document.createElement('label'),s=document.createElement('select');label.textContent=k;label.append(document.createElement('br'),s);$('choices').append(label);s.add(new Option('Standard',''));
+ mods.forEach((m,i)=>{if(m[0]===k)s.add(new Option(m[1],i))});return s;
+});
+fields[0].value='0';
+function calculate(g,items,ms){
+ let dist=1,kick=1,t=1;
+ for(const i of items){
+ const m=mods[i],delay=i!==0?m[7]:['pistols','revolvers'].includes(g.group)?10:['snipers','heavy'].includes(g.group)?6:8;
+ dist*=1+m[5]/100;kick*=1+m[6]/100;t*=1+delay/100;
+ }
+ t=Math.max(.90,Math.min(1.18,t));
+ const spread=items.includes(0) ? (g.group==='shotguns' ? 108 : 105) : 100;
+ return [g.d,Math.min(g.cap,g.a*dist),100*Math.max(.82,kick),t*ms,spread];
+}
+function resolveArmorImpact(g, hp, armor) {
+ if (g.armorBypass) return [Math.max(0, hp-g.d), armor];
+ const absorbed=Math.min(armor, g.d*g.armorMultiplier);
+ const remainingDamage=g.d-absorbed/g.armorMultiplier;
+ return [Math.max(0, hp-remainingDamage), armor-absorbed];
+}
+function simulateArmor(g) {
+ const applies=g.armorBypass||g.armorMultiplier;
+ $('armor-test').hidden=!applies;
+ if (!applies) return;
+ const hp=$('target-hp').valueAsNumber, armor=$('target-armor').valueAsNumber;
+ const result=$('armor-result');
+ if (!Number.isFinite(hp)||hp<1||hp>2000||!Number.isFinite(armor)||armor<0||armor>2000) {
+  result.textContent='Saisir des PV entre 1 et 2 000 et une armure entre 0 et 2 000.';
+  return;
+ }
+ const [hpAfter, armorAfter]=resolveArmorImpact(g,hp,armor);
+ result.innerHTML='<article>PV après impact<strong>'+fmt(hpAfter)+'</strong></article>'
+   +'<article>Armure après impact<strong>'+fmt(armorAfter)+'</strong></article>';
+}
+function simulate(){
+ const g=guns[$('gun').selectedIndex],ms=+$('ms').value;
+ simulateArmor(g);
+ if(ms<50||ms>2000){$('result').textContent='Indiquer un délai de 50 à 2 000 ms.';return}
+ const items=fields.filter(s=>s.value!=='').map(s=>+s.value);
+ const base=calculate(g,[],ms),v=calculate(g,items,ms);
+ $('result').innerHTML=[g.group==='shotguns'?'Dégâts par plomb':'Dégâts par balle','Début de perte (m)','Recul relatif','Mise en joue (ms)',g.group==='shotguns'?'Diamètre relatif de la gerbe':'Rayon relatif au viseur'].map((l,i)=>'<article>'+l+'<strong>'+fmt(base[i])+' → <b>'+fmt(v[i])+'</b></strong><small>'+(i===3?signed(v[i]-ms)+' ms':'V3 nue → équipée')+'</small></article>').join('');
+}
+$('reset').onclick=()=>{fields.forEach(s=>s.selectedIndex=0);simulate()};
+['weapons','attachments','lab'].forEach((id,i)=>$(id).onclick=()=>{tab=i;['list','parts','sim'].forEach((p,j)=>$(p).hidden=i!==j);['weapons','attachments','lab'].forEach((p,j)=>$(p).classList.toggle('active',i===j));$('export').hidden=i===2});
+$('list').oninput=render;$('sim').oninput=simulate;
+$('export').onclick=()=>{
+ const rows=tab?[['Catégorie','Pièce','V2','V3','Motif'],...mods.map(m=>m.slice(0,5))]:[['Arme','ID','Calibre','Inspiration','Dégâts GTA','Dégâts V3','Début GTA (m)','Début V3 (m)','Plafond moteur (m)','Motif'],...shown.map(g=>[g.name,g.id,g.cal,g.model,g.old,g.d,g.begin,g.a,g.cap,g.reason])];
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+rows.map(r=>r.map(x=>'"'+String(x).replaceAll('"','""')+'"').join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'}));a.download=tab?'Accessoires-V3.csv':'Armes-V3.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)
+};
+render();simulate();
+</script></html>
