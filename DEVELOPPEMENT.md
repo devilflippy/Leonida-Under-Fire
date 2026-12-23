@@ -1,10 +1,11 @@
-# Développement de FPS Assist
+# Développement de Leonida Under Fire
 
 ## Cahier des charges
 
 | Domaine | Résultat attendu |
 |---|---|
 | Visée | Rétablir la visée FPS sans modifier l’inventaire. Conserver la restriction native du W-10 et du Type 9 lorsque la main gauche est occupée. Corriger l’alignement par arme, variante et accessoire vérifiés. |
+| Survie et couvert | Mesurer les impacts reçus et les PV perdus avec et sans gilet. À découvert, le gilet doit donner une chance de décrocher. Le couvert, le repli et le repositionnement doivent rester des moyens efficaces de survivre. |
 | Performance | Garder le module léger. Comparer les temps d’image et le coût CPU dans Bench. Compiler les instruments de mesure séparément de la version distribuée. |
 | Armes à balle unique | Distinguer dispersion au jugé, précision au viseur et recul. La crosse et la poignée stabilisent le tir au jugé. Le canon et les pièces mécaniques règlent la précision intrinsèque. |
 | Chevrotine | Mesurer séparément le déplacement du centre et le diamètre de la gerbe. La crosse et la poignée influencent le premier. Le canon et le choke influencent le second. Ajouter la balle unique dans un futur module de munitions. |

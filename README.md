@@ -1,6 +1,8 @@
-# FPS Assist
+# Leonida Under Fire
 
-Assistant de visée pour GTA VI 1.0.2.1, en mode histoire hors ligne sous VODKA RDNA et VISE. La version 0.1.26 permet la visée en première personne lorsqu’une arme d’épaule occupe la main gauche. Le W-10 et le Type 9 conservent le comportement natif dans ce cas.
+*Hardcore First-Person Combat for GTA VI*
+
+Leonida Under Fire est un projet de refonte du combat en première personne pour GTA VI en mode histoire. Le gilet doit donner le temps de rejoindre un couvert, et se repositionner doit compter lorsqu’on est pris de flanc. FPS Assist est le module de visée actuel pour GTA VI 1.0.2.1 sous VODKA RDNA et VISE. La version 0.1.26 permet la visée en première personne lorsqu’une arme d’épaule occupe la main gauche. Le W-10 et le Type 9 conservent le comportement natif dans ce cas.
 
 ## Compilation
 
