@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 DevilFlippy
+// SPDX-License-Identifier: GPL-3.0-only
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
 #include <intrin.h>

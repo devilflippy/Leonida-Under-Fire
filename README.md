@@ -17,3 +17,13 @@ Le [comparateur V3](Equilibrage-V3.html) et la [note sur la balistique](Balistiq
 ## Développement
 
 [Consulter le cahier des charges et les étapes de validation](DEVELOPPEMENT.md).
+
+## Licence
+
+Copyright © 2026 DevilFlippy
+
+Le code de Leonida Under Fire, y compris FPS Assist, est distribué sous la [licence publique générale GNU, version 3 uniquement](LICENSE) (`GPL-3.0-only`). Tu peux utiliser, modifier et redistribuer le code selon les conditions de cette licence. Le logiciel est fourni sans garantie, y compris de qualité marchande ou d’adéquation à un usage particulier.
+
+Si tu redistribues le module compilé, joins le texte de la licence et donne accès au code source correspondant selon la section 6 de la GPLv3. Pour un téléchargement, tu peux proposer les sources de la même version à côté du module.
+
+Le SDK [VISE](https://github.com/letilav0/VISE) conserve sa [licence MIT](licenses/vise.txt). Cette licence GPL couvre le code du projet et ne confère aucun droit sur GTA VI ou les autres logiciels tiers.
